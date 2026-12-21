@@ -39,7 +39,11 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
         () => findDatapathIds(diagram.datapaths, selectedNodeIds), [diagram.datapaths, selectedNodeIds]);
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [infoNodeId, setInfoNodeId] = useState<string | null>(null);
-    const hoveredNodeShape = diagram.layout.nodes.find((nodeShape) => nodeShape.id === hoveredNodeId);
+    // Only loggers have a config to show, so only they get the details button
+    const isLoggerHovered = diagram.nodes.some((node) => node.id === hoveredNodeId && node.nodeType === "logger");
+    const hoveredNodeShape = isLoggerHovered
+        ? diagram.layout.nodes.find((nodeShape) => nodeShape.id === hoveredNodeId)
+        : undefined;
 
     function handleNodeClick(nodeId: string) {
         setSelectedNodeIds([nodeId]);
@@ -130,6 +134,11 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
                                     style={{
                                         left: hoveredNodeShape.bounds.right * PIXELS_PER_POINT,
                                         top: hoveredNodeShape.bounds.top * PIXELS_PER_POINT,
+                                        // Browsers round border widths down to whole pixels but not shadows, so the
+                                        // outline is a shadow to match the node's SVG border at every zoom
+                                        border: "none",
+                                        boxShadow: `inset 0 0 0 ${hoveredNodeShape.borderWidth * PIXELS_PER_POINT}px ${
+                                            colors.nodeBorderColors.get(hoveredNodeShape.id) ?? colorScheme.defaultNodeBorderColor}`,
                                     }}
                                     radius={0}
                                     size="sm"
