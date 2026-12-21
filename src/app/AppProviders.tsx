@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from "next/navigation";
-import { createTheme, MantineProvider, CSSVariablesResolver } from '@mantine/core';
+import { ActionIcon, Alert, createTheme, MantineProvider, CSSVariablesResolver } from '@mantine/core';
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { DiagramSessionProvider } from "@/components/diagram/session/DiagramSessionProvider";
@@ -11,6 +11,11 @@ const FULL_WINDOW_PATHS = ["/diagram"];
 const theme = createTheme({
   primaryColor: "gray",
   primaryShade: { light: 8, dark: 4 },
+  activeClassName: "",
+  components: {
+    ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
+    Alert: Alert.extend({ defaultProps: { color: "red" } }),
+  },
 });
 
 const resolver: CSSVariablesResolver = (theme) => ({

@@ -1,9 +1,9 @@
 import { ActionIcon, Button, Group, Menu, Text, Tooltip } from "@mantine/core";
 import { FaArrowLeft, FaDownload, FaExpand, FaMinus, FaPlus, FaSlidersH } from "react-icons/fa";
+import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
 import classes from "./WorkspaceToolbar.module.css";
 
 interface WorkspaceToolbarProps {
-    summary: string;
     isSettingsOpen: boolean;
     onEditFiles: () => void;
     onZoomIn: () => void;
@@ -17,25 +17,26 @@ interface WorkspaceToolbarProps {
 }
 
 export function WorkspaceToolbar(props: WorkspaceToolbarProps) {
+    const { summary } = useDiagram();
     return (
         <Group className={classes.toolbar} justify="space-between" wrap="nowrap" gap="sm">
             <Group gap="sm" wrap="nowrap" miw={0}>
                 <Button variant="subtle" leftSection={<FaArrowLeft />} onClick={props.onEditFiles}>
                     Edit files
                 </Button>
-                <Text size="sm" className={classes.summary}>{props.summary}</Text>
+                <Text size="sm" className={classes.summary}>{summary}</Text>
             </Group>
 
             <Group gap="xs" wrap="nowrap">
                 <ActionIcon.Group>
                     <Tooltip label="Zoom out">
-                        <ActionIcon variant="default" size="lg" onClick={props.onZoomOut} aria-label="Zoom out"><FaMinus /></ActionIcon>
+                        <ActionIcon size="lg" onClick={props.onZoomOut} aria-label="Zoom out"><FaMinus /></ActionIcon>
                     </Tooltip>
                     <Tooltip label="Fit to screen">
-                        <ActionIcon variant="default" size="lg" onClick={props.onFitToScreen} aria-label="Fit to screen"><FaExpand /></ActionIcon>
+                        <ActionIcon size="lg" onClick={props.onFitToScreen} aria-label="Fit to screen"><FaExpand /></ActionIcon>
                     </Tooltip>
                     <Tooltip label="Zoom in">
-                        <ActionIcon variant="default" size="lg" onClick={props.onZoomIn} aria-label="Zoom in"><FaPlus /></ActionIcon>
+                        <ActionIcon size="lg" onClick={props.onZoomIn} aria-label="Zoom in"><FaPlus /></ActionIcon>
                     </Tooltip>
                 </ActionIcon.Group>
 

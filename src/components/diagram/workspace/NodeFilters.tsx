@@ -1,26 +1,27 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Button, Checkbox, Combobox, Group, Input, Pill, PillsInput, ScrollArea, Text, Title, useCombobox } from "@mantine/core";
-import type { DiagramNode, NodeType } from "@/components/diagram/model/graph";
+import type { DiagramNode, NodeType } from "@/components/diagram/model/nodesAndEdges";
+import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
 
 // Long node lists scroll inside the dropdown instead of running off the screen
 const FILTER_DROPDOWN_MAXIMUM_HEIGHT = 200;
 
 interface NodeSelectionProps {
-    selectedNodeNames: string[];
-    onToggleNode: (dotName: string) => void;
-    onDeselectNode: (dotName: string) => void;
+    filteredNodeIds: string[];
+    onToggleNode: (nodeId: string) => void;
+    onDeselectNode: (nodeId: string) => void;
 }
 
 interface FilterComboboxProps extends NodeSelectionProps {
     optionNodes: DiagramNode[];
 }
 
-interface NodeFiltersProps extends NodeSelectionProps {
-    nodes: DiagramNode[];
-    onClearFilters: () => void;
+interface NodeFiltersProps {
+    filteredNodeIds: string[];
+    setFilteredNodeIds: Dispatch<SetStateAction<string[]>>;
 }
 
-function FilterCombobox({ optionNodes, selectedNodeNames, onToggleNode, onDeselectNode }: FilterComboboxProps) {
+function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggleNode, onDeselectNode }: FilterComboboxProps) {
     const [search, setSearch] = useState("");
     const combobox = useCombobox({
         onDropdownOpen: () => {
@@ -33,22 +34,21 @@ function FilterCombobox({ optionNodes, selectedNodeNames, onToggleNode, onDesele
         },
     });
 
-    // Only this box's nodes, so removing one never touches another node type's filters
-    const selectedNodes = optionNodes.filter((node) => selectedNodeNames.includes(node.dotName));
+    const selectedNodes = optionNodes.filter((node) => selectedNodeIds.includes(node.id));
     const normalizedSearch = search.trim().toLowerCase();
     const matchingNodes = optionNodes.filter((node) => node.label.toLowerCase().includes(normalizedSearch));
 
     const selectedNodePills = selectedNodes.map((node) => (
-        <Pill key={node.dotName} withRemoveButton onRemove={() => onDeselectNode(node.dotName)}>
+        <Pill key={node.id} withRemoveButton onRemove={() => onDeselectNode(node.id)}>
             {node.label}
         </Pill>
     ));
 
     const nodeOptions = matchingNodes.map((node) => (
-        <Combobox.Option value={node.dotName} key={node.dotName} active={selectedNodeNames.includes(node.dotName)}>
+        <Combobox.Option value={node.id} key={node.id} active={selectedNodeIds.includes(node.id)}>
             <Group gap="sm">
                 <Checkbox
-                    checked={selectedNodeNames.includes(node.dotName)}
+                    checked={selectedNodeIds.includes(node.id)}
                     onChange={() => { }}
                     aria-hidden
                     tabIndex={-1}
@@ -78,7 +78,7 @@ function FilterCombobox({ optionNodes, selectedNodeNames, onToggleNode, onDesele
                     onKeyDown={(event) => {
                         if (event.key === "Backspace" && search === "" && selectedNodes.length > 0) {
                             event.preventDefault();
-                            onDeselectNode(selectedNodes[selectedNodes.length - 1].dotName);
+                            onDeselectNode(selectedNodes[selectedNodes.length - 1].id);
                         }
                     }}
                 />
@@ -93,10 +93,29 @@ function FilterCombobox({ optionNodes, selectedNodeNames, onToggleNode, onDesele
 }
 
 // One filter box per node type; all of them share the same selection as the diagram
-export function NodeFilters({ nodes, onClearFilters, ...nodeSelection }: NodeFiltersProps) {
+export function NodeFilters({ filteredNodeIds, setFilteredNodeIds }: NodeFiltersProps) {
+    const { nodes } = useDiagram();
+
     function nodesOfType(nodeType: NodeType): DiagramNode[] {
         return nodes.filter((node) => node.nodeType === nodeType);
     }
+
+    function handleToggleNode(nodeId: string) {
+        setFilteredNodeIds((previouslySelectedIds) => previouslySelectedIds.includes(nodeId)
+            ? previouslySelectedIds.filter((selectedId) => selectedId !== nodeId)
+            : [...previouslySelectedIds, nodeId]);
+    }
+
+    function handleDeselectNode(nodeId: string) {
+        setFilteredNodeIds((previouslySelectedIds) =>
+            previouslySelectedIds.filter((selectedId) => selectedId !== nodeId));
+    }
+
+    function handleClearFilters() {
+        setFilteredNodeIds([]);
+    }
+
+    const nodeSelection = { filteredNodeIds, onToggleNode: handleToggleNode, onDeselectNode: handleDeselectNode };
 
     return (
         <>
@@ -105,8 +124,8 @@ export function NodeFilters({ nodes, onClearFilters, ...nodeSelection }: NodeFil
                 <Button
                     variant="subtle"
                     size="compact-xs"
-                    onClick={onClearFilters}
-                    disabled={nodeSelection.selectedNodeNames.length === 0}
+                    onClick={handleClearFilters}
+                    disabled={filteredNodeIds.length === 0}
                 >
                     Clear all
                 </Button>
