@@ -8,10 +8,7 @@ function isSavedDiagram(value: unknown): value is SavedDiagram {
     return typeof savedDiagram?.dot === "string"
         && typeof savedDiagram?.graphml?.generic === "string"
         && typeof savedDiagram?.graphml?.yed == "string"
-        && typeof savedDiagram.summary === "string"
-        // A diagram saved before logger configs had this shape is dropped rather than shown without them
-        && typeof savedDiagram.loggerConfigs?.loggers === "object"
-        && typeof savedDiagram.loggerConfigs?.templates === "object";
+        && typeof savedDiagram.summary === "string";
 }
 
 export function saveDiagram(savedDiagram: SavedDiagram) {

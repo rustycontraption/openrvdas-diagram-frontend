@@ -60,7 +60,8 @@ export function DiagramSVG({
                 </g>
             ))}
             {layout.edges.map((edge) => {
-                const edgeColor = colors.edgeColors.get(edge.id) ?? colorScheme.defaultEdgeColor;
+                // assignEdgeColors gives every edge a color
+                const edgeColor = colors.edgeColors.get(edge.id)!;
                 return (
                     <g
                         key={edge.id}

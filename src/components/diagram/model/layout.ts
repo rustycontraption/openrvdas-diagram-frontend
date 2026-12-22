@@ -82,7 +82,8 @@ interface GraphvizObject {
 }
 
 interface GraphvizEdge {
-    id?: string;
+    // The GraphML id, which the DOT gives every edge
+    id: string;
     _draw_?: DrawOperation[];
     _hdraw_?: DrawOperation[];
 }
@@ -194,7 +195,8 @@ function readGroup(group: GraphvizObject, convertPoint: ConvertPoint): GroupShap
 function readNode(node: GraphvizObject, convertPoint: ConvertPoint): NodeShape {
     const labelOperations = node._ldraw_ ?? [];
     return {
-        id: node.id ?? node.name,
+        // The DOT gives every node its GraphML id; only subgraphs, which aren't read here, have none
+        id: node.id!,
         outlinePath: readBezierPath(labelOperations, convertPoint, true),
         borderWidth: readLineWidth(labelOperations),
         label: readText(labelOperations, convertPoint),
@@ -205,7 +207,7 @@ function readNode(node: GraphvizObject, convertPoint: ConvertPoint): NodeShape {
 function readEdge(edge: GraphvizEdge, convertPoint: ConvertPoint): EdgeShape {
     const lineOperations = edge._draw_ ?? [];
     return {
-        id: edge.id ?? "",
+        id: edge.id,
         linePath: readBezierPath(lineOperations, convertPoint, false),
         lineWidth: readLineWidth(lineOperations),
         arrowheadPoints: readPolygonPoints(edge._hdraw_ ?? [], convertPoint),
