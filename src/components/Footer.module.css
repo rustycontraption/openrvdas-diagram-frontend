@@ -3,7 +3,16 @@
     padding-top: calc(var(--mantine-spacing-md) * 2);
     padding-bottom: calc(var(--mantine-spacing-md) * 2);
     background-color: var(--mantine-color-secondary);
-    border-top: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+    color: var(--mantine-color-white);
+    border-top: 6px solid #dc9e28;
+
+    & a {
+        color: inherit;
+    }
+
+    & a:hover {
+        color: #dc9e28;
+    }
 }
 
 .inner {

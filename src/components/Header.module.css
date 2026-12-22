@@ -14,13 +14,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--mantine-color-body);
-    opacity: 0.75;
+    background-color: var(--mantine-color-secondary);
+    opacity: 1;
     z-index: -1;
 }
 
 .inner {
-    height: 56px;
+    height: 46px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -35,6 +35,10 @@
     gap: 0.5rem;
     border-radius: var(--mantine-radius-sm);
     text-decoration: none;
-    color: var(--mantine-color-gray);
+    color: var(--mantine-color-white);
     font-weight: 500;
+
+    &:hover {
+        color: #dc9e28;
+    }
 }

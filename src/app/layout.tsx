@@ -1,4 +1,4 @@
-import { Raleway } from "next/font/google";
+import { Lato, Open_Sans } from "next/font/google";
 import AppProviders from "./AppProviders";
 
 import "./globals.css";
@@ -6,10 +6,17 @@ import '@mantine/core/styles.css';
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 
 
-// A server component, so the font's class name is generated once on the server and matches in the browser
-const raleway = Raleway({
-  variable: "--font-raleway-sans",
+// A server component, so the fonts' class names are generated once on the server and match in the browser.
+// The fonts of nautiluslive.org: Open Sans for text and bold Lato for headings
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["latin"],
+});
+
+const lato = Lato({
+  variable: "--font-lato",
+  subsets: ["latin"],
+  weight: "700",
 });
 
 export default function RootLayout({
@@ -23,7 +30,7 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body
-        className={`${raleway.variable} antialiased`}
+        className={`${openSans.variable} ${lato.variable} antialiased`}
       >
         <AppProviders>{children}</AppProviders>
       </body>
