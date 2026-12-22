@@ -1,7 +1,6 @@
 import { Code, Modal, Stack, Text } from "@mantine/core";
 import { stringify } from "yaml";
 import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
-import { stringifyNumber } from "yaml/util";
 
 interface NodeInfoModalProps {
     nodeId: string | null;
@@ -18,8 +17,6 @@ export function NodeInfoModal({ nodeId, onClose }: NodeInfoModalProps) {
         <Modal opened={node !== null} onClose={onClose} title={node?.label}>
             {node && (
                 <Stack gap="xs">
-                    <Text size="sm">Type: {node.nodeType}</Text>
-                    <Text size="sm">ID: <Code>{node.id}</Code></Text>
                     {loggerConfig && <Text>{stringify(loggerConfig.source_file)}</Text>}
                     {loggerConfig && <Code block>
                         {stringify(loggerConfig.configs)}
