@@ -20,7 +20,7 @@ const PIXELS_PER_POINT = 4 / 3;
 interface DiagramCanvasProps {
     colors: DiagramColors;
     colorScheme: ColorScheme;
-    filteredIds: Set<string>;
+    filterDatapathIds: Set<string>;
     canvasElementRef?: Ref<HTMLDivElement>;
 }
 
@@ -29,14 +29,16 @@ interface DiagramCanvasProps {
  * node, and fades the nodes and edges the filter leaves out. Hovering a node shows a button that opens its details.
  */
 export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps>(function DiagramCanvas(
-    { colors, colorScheme, filteredIds, canvasElementRef },
+    { colors, colorScheme, filterDatapathIds, canvasElementRef },
     zoomControlsRef,
 ) {
     const diagram = useDiagram();
     const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
-    const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
+    const [clickedNodeId, setClickedNodeId] = useState<string | null>(null);
     const highlightedIds = useMemo(
-        () => findDatapathIds(diagram.datapaths, selectedNodeIds), [diagram.datapaths, selectedNodeIds]);
+        () => findDatapathIds(diagram.datapaths, clickedNodeId ? [clickedNodeId] : []),
+        [diagram.datapaths, clickedNodeId],
+    );
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [infoNodeId, setInfoNodeId] = useState<string | null>(null);
     // Only loggers have a config to show, so only they get the details button
@@ -46,11 +48,11 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
         : undefined;
 
     function handleNodeClick(nodeId: string) {
-        setSelectedNodeIds([nodeId]);
+        setClickedNodeId(nodeId);
     }
 
     function handleBackgroundClick() {
-        setSelectedNodeIds([]);
+        setClickedNodeId(null);
     }
 
     function trackHoveredNode(event: PointerEvent<HTMLDivElement>) {
@@ -125,7 +127,7 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
                                     colors={colors}
                                     colorScheme={colorScheme}
                                     highlightedIds={highlightedIds}
-                                    filteredIds={filteredIds}
+                                    filterDatapathIds={filterDatapathIds}
                                 />
                             </div>
                             {hoveredNodeShape && (

@@ -6,22 +6,22 @@ import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider"
 // Long node lists scroll inside the dropdown instead of running off the screen
 const FILTER_DROPDOWN_MAXIMUM_HEIGHT = 200;
 
-interface NodeSelectionProps {
-    filteredNodeIds: string[];
+interface SharedFilterProps {
+    filterNodeIds: string[];
     onToggleNode: (nodeId: string) => void;
-    onDeselectNode: (nodeId: string) => void;
+    onRemoveNode: (nodeId: string) => void;
 }
 
-interface FilterComboboxProps extends NodeSelectionProps {
+interface FilterComboboxProps extends SharedFilterProps {
     optionNodes: DiagramNode[];
 }
 
 interface NodeFiltersProps {
-    filteredNodeIds: string[];
-    setFilteredNodeIds: Dispatch<SetStateAction<string[]>>;
+    filterNodeIds: string[];
+    setFilterNodeIds: Dispatch<SetStateAction<string[]>>;
 }
 
-function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggleNode, onDeselectNode }: FilterComboboxProps) {
+function FilterCombobox({ optionNodes, filterNodeIds, onToggleNode, onRemoveNode }: FilterComboboxProps) {
     const [search, setSearch] = useState("");
     const combobox = useCombobox({
         onDropdownOpen: () => {
@@ -34,21 +34,21 @@ function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggl
         },
     });
 
-    const selectedNodes = optionNodes.filter((node) => selectedNodeIds.includes(node.id));
+    const nodesInFilter = optionNodes.filter((node) => filterNodeIds.includes(node.id));
     const normalizedSearch = search.trim().toLowerCase();
     const matchingNodes = optionNodes.filter((node) => node.label.toLowerCase().includes(normalizedSearch));
 
-    const selectedNodePills = selectedNodes.map((node) => (
-        <Pill key={node.id} withRemoveButton onRemove={() => onDeselectNode(node.id)}>
+    const filterPills = nodesInFilter.map((node) => (
+        <Pill key={node.id} withRemoveButton onRemove={() => onRemoveNode(node.id)}>
             {node.label}
         </Pill>
     ));
 
     const nodeOptions = matchingNodes.map((node) => (
-        <Combobox.Option value={node.id} key={node.id} active={selectedNodeIds.includes(node.id)}>
+        <Combobox.Option value={node.id} key={node.id} active={filterNodeIds.includes(node.id)}>
             <Group gap="sm">
                 <Checkbox
-                    checked={selectedNodeIds.includes(node.id)}
+                    checked={filterNodeIds.includes(node.id)}
                     onChange={() => { }}
                     aria-hidden
                     tabIndex={-1}
@@ -64,8 +64,8 @@ function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggl
             <Combobox.DropdownTarget>
                 <PillsInput pointer onClick={() => combobox.toggleDropdown()}>
                     <Pill.Group>
-                        {selectedNodePills.length > 0
-                            ? selectedNodePills
+                        {filterPills.length > 0
+                            ? filterPills
                             : <Input.Placeholder>Pick one or more values</Input.Placeholder>}
                     </Pill.Group>
                 </PillsInput>
@@ -76,9 +76,9 @@ function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggl
                     onChange={(event) => setSearch(event.currentTarget.value)}
                     placeholder="Search"
                     onKeyDown={(event) => {
-                        if (event.key === "Backspace" && search === "" && selectedNodes.length > 0) {
+                        if (event.key === "Backspace" && search === "" && nodesInFilter.length > 0) {
                             event.preventDefault();
-                            onDeselectNode(selectedNodes[selectedNodes.length - 1].id);
+                            onRemoveNode(nodesInFilter[nodesInFilter.length - 1].id);
                         }
                     }}
                 />
@@ -92,8 +92,8 @@ function FilterCombobox({ optionNodes, filteredNodeIds: selectedNodeIds, onToggl
     );
 }
 
-// One filter box per node type; all of them share the same selection as the diagram
-export function NodeFilters({ filteredNodeIds, setFilteredNodeIds }: NodeFiltersProps) {
+// One filter box per node type; all of them add to and remove from the same filterNodeIds
+export function NodeFilters({ filterNodeIds, setFilterNodeIds }: NodeFiltersProps) {
     const { nodes } = useDiagram();
 
     function nodesOfType(nodeType: NodeType): DiagramNode[] {
@@ -101,21 +101,21 @@ export function NodeFilters({ filteredNodeIds, setFilteredNodeIds }: NodeFilters
     }
 
     function handleToggleNode(nodeId: string) {
-        setFilteredNodeIds((previouslySelectedIds) => previouslySelectedIds.includes(nodeId)
-            ? previouslySelectedIds.filter((selectedId) => selectedId !== nodeId)
-            : [...previouslySelectedIds, nodeId]);
+        setFilterNodeIds((previousFilterNodeIds) => previousFilterNodeIds.includes(nodeId)
+            ? previousFilterNodeIds.filter((filterNodeId) => filterNodeId !== nodeId)
+            : [...previousFilterNodeIds, nodeId]);
     }
 
-    function handleDeselectNode(nodeId: string) {
-        setFilteredNodeIds((previouslySelectedIds) =>
-            previouslySelectedIds.filter((selectedId) => selectedId !== nodeId));
+    function handleRemoveNode(nodeId: string) {
+        setFilterNodeIds((previousFilterNodeIds) =>
+            previousFilterNodeIds.filter((filterNodeId) => filterNodeId !== nodeId));
     }
 
     function handleClearFilters() {
-        setFilteredNodeIds([]);
+        setFilterNodeIds([]);
     }
 
-    const nodeSelection = { filteredNodeIds, onToggleNode: handleToggleNode, onDeselectNode: handleDeselectNode };
+    const sharedFilterProps = { filterNodeIds, onToggleNode: handleToggleNode, onRemoveNode: handleRemoveNode };
 
     return (
         <>
@@ -125,22 +125,22 @@ export function NodeFilters({ filteredNodeIds, setFilteredNodeIds }: NodeFilters
                     variant="subtle"
                     size="compact-xs"
                     onClick={handleClearFilters}
-                    disabled={filteredNodeIds.length === 0}
+                    disabled={filterNodeIds.length === 0}
                 >
                     Clear all
                 </Button>
             </Group>
             <Group gap="xs">
                 <Text size="sm">Sources:</Text>
-                <FilterCombobox optionNodes={nodesOfType("source")} {...nodeSelection} />
+                <FilterCombobox optionNodes={nodesOfType("source")} {...sharedFilterProps} />
             </Group>
             <Group gap="xs">
                 <Text size="sm">Loggers:</Text>
-                <FilterCombobox optionNodes={nodesOfType("logger")} {...nodeSelection} />
+                <FilterCombobox optionNodes={nodesOfType("logger")} {...sharedFilterProps} />
             </Group>
             <Group gap="xs">
                 <Text size="sm">Destinations:</Text>
-                <FilterCombobox optionNodes={nodesOfType("destination")} {...nodeSelection} />
+                <FilterCombobox optionNodes={nodesOfType("destination")} {...sharedFilterProps} />
             </Group>
         </>
     );

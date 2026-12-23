@@ -104,10 +104,10 @@ export function getNodesAndDatapaths(graphmlText: string): DiagramGraph {
     return { nodes, edges, datapaths };
 }
 
-// The ids of every node and edge on a datapath that passes through one of the selected nodes
-export function findDatapathIds(datapaths: Datapath[], selectedNodeIds: string[]): Set<string> {
-    const selectedDatapaths = datapaths.filter((datapath) =>
-        datapath.nodes.some((node) => selectedNodeIds.includes(node.id)));
-    const selectedNodesAndEdges = selectedDatapaths.flatMap((datapath) => [...datapath.nodes, ...datapath.edges]);
-    return new Set(selectedNodesAndEdges.map((nodeOrEdge) => nodeOrEdge.id));
+// The ids of every node and edge on a datapath that passes through one of the given nodes
+export function findDatapathIds(datapaths: Datapath[], nodeIds: string[]): Set<string> {
+    const datapathsThroughNodes = datapaths.filter((datapath) =>
+        datapath.nodes.some((node) => nodeIds.includes(node.id)));
+    const datapathNodesAndEdges = datapathsThroughNodes.flatMap((datapath) => [...datapath.nodes, ...datapath.edges]);
+    return new Set(datapathNodesAndEdges.map((nodeOrEdge) => nodeOrEdge.id));
 }

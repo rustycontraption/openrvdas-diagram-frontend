@@ -9,7 +9,7 @@ interface DiagramSVGProps {
     colors: DiagramColors;
     colorScheme: ColorScheme;
     highlightedIds?: Set<string>;
-    filteredIds?: Set<string>;
+    filterDatapathIds?: Set<string>;
 }
 
 function DiagramText({ label }: { label: TextShape | null }) {
@@ -32,13 +32,15 @@ function DiagramText({ label }: { label: TextShape | null }) {
 /**
  * Draws the diagram as SVG from the Graphviz layout. Colors come from the color scheme; the highlight and fade are
  * CSS classes, so they show over any color scheme. Each node carries its id in data-node-id for click handling.
+ * It takes the layout as a prop instead of calling useDiagram, because the exports render it with
+ * renderToStaticMarkup, which runs outside the diagram session's provider.
  */
 export function DiagramSVG({
-    layout, colors, colorScheme, highlightedIds = new Set(), filteredIds = new Set(),
+    layout, colors, colorScheme, highlightedIds = new Set(), filterDatapathIds = new Set(),
 }: DiagramSVGProps) {
     // An empty filter shows the whole diagram
     function isFaded(id: string): boolean {
-        return filteredIds.size > 0 && !filteredIds.has(id);
+        return filterDatapathIds.size > 0 && !filterDatapathIds.has(id);
     }
 
     function nodeOrEdgeClassName(baseClassName: string, id: string): string {

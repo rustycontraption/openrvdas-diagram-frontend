@@ -32,7 +32,8 @@ The diagram code is in `src/components/diagram/`:
 * `model/`: plain TypeScript, no React. Turns the API's response into what the page draws.
 * `session/`: the React context that carries the uploaded files and the current diagram between the two pages, and
   keeps the last diagram in `sessionStorage`.
-* `workspace/`: the components of the `/diagram` page.
+* `workspace/`: the components of the `/diagram` page. Each one reads the diagram itself with `useDiagram()`;
+  `DiagramWorkspace` passes them the workspace state, such as the colors and the filter, as props.
 
 ### How a diagram gets on screen
 

@@ -24,8 +24,8 @@ const COLOR_SCHEME_FAMILY_STORAGE_KEY = "openrvdas-diagram:color-scheme-family";
 
 /**
  * The toolbar, canvas and settings for the current diagram. It owns the workspace state, including which nodes are
- * filtered, and passes it to its children as props; they read the diagram itself with useDiagram. The page gives
- * it a new key for each new diagram, which resets the selection and zoom.
+ * in the filter, and passes it to its children as props; they read the diagram itself with useDiagram. The page gives
+ * it a new key for each new diagram, which resets the filter, the clicked node and the zoom.
  */
 export function DiagramWorkspace() {
     const diagram = useDiagram();
@@ -35,7 +35,7 @@ export function DiagramWorkspace() {
     const theme = useComputedColorScheme("light");
     const [isSettingsOpen, setIsSettingsOpen] = useLocalStorage({ key: "openrvdas-diagram:settings-open", defaultValue: false });
     const [workspaceErrorMessage, setWorkspaceErrorMessage] = useState<string | null>(null);
-    const [filteredNodeIds, setFilteredNodeIds] = useState<string[]>([]);
+    const [filterNodeIds, setFilterNodeIds] = useState<string[]>([]);
     const [storedColorSchemeFamily, setColorSchemeFamily] = useLocalStorage<string>({
         key: COLOR_SCHEME_FAMILY_STORAGE_KEY,
         defaultValue: DEFAULT_COLOR_SCHEME_FAMILY,
@@ -47,9 +47,9 @@ export function DiagramWorkspace() {
         () => assignDiagramColors(diagram.layout, diagram.nodes, diagram.edges, colorScheme),
         [diagram.layout, diagram.nodes, diagram.edges, colorScheme],
     );
-    const filteredIds = useMemo(
-        () => findDatapathIds(diagram.datapaths, filteredNodeIds),
-        [diagram.datapaths, filteredNodeIds],
+    const filterDatapathIds = useMemo(
+        () => findDatapathIds(diagram.datapaths, filterNodeIds),
+        [diagram.datapaths, filterNodeIds],
     );
 
     // Exports are drawn without the on-screen highlight and fade
@@ -119,7 +119,7 @@ export function DiagramWorkspace() {
                     canvasElementRef={canvasElementRef}
                     colors={diagramColors}
                     colorScheme={colorScheme}
-                    filteredIds={filteredIds}
+                    filterDatapathIds={filterDatapathIds}
                 />
                 <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
                     <ColorSchemeSettings
@@ -127,8 +127,8 @@ export function DiagramWorkspace() {
                         onColorSchemeFamilyChange={setColorSchemeFamily}
                     />
                     <NodeFilters
-                        filteredNodeIds={filteredNodeIds}
-                        setFilteredNodeIds={setFilteredNodeIds}
+                        filterNodeIds={filterNodeIds}
+                        setFilterNodeIds={setFilterNodeIds}
                     />
                 </SettingsPanel>
             </div>
