@@ -111,7 +111,7 @@ export function DiagramCanvas({
             && Math.hypot(event.clientX - mouseDown.x, event.clientY - mouseDown.y) > CLICK_MOVE_TOLERANCE_PIXELS;
     }
 
-    function reportCanvasClick(event: MouseEvent<HTMLDivElement>) {
+    function handleCanvasClick(event: MouseEvent<HTMLDivElement>) {
         if (wasPointerMoved(event)) {
             return;
         }
@@ -131,7 +131,7 @@ export function DiagramCanvas({
                 className={classes.canvas}
                 ref={canvasElementRef}
                 onPointerDown={rememberMouseDown}
-                onClick={reportCanvasClick}
+                onClick={handleCanvasClick}
                 onPointerOver={trackHoveredNode}
                 onPointerLeave={() => setHoveredNodeId(null)}
             >
