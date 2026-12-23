@@ -116,7 +116,7 @@ export function DiagramWorkspace() {
             )}
             <div className={classes.body}>
                 <DiagramCanvas
-                    ref={zoomControlsRef}
+                    zoomControlsRef={zoomControlsRef}
                     canvasElementRef={canvasElementRef}
                     colors={diagramColors}
                     palette={palette}

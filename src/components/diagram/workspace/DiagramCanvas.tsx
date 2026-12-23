@@ -1,9 +1,10 @@
-import { forwardRef, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type Ref } from "react";
+import { useMemo, useRef, useState, type MouseEvent, type PointerEvent, type Ref } from "react";
 import { ActionIcon } from "@mantine/core";
 import { FaTerminal } from "react-icons/fa";
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import type { DiagramPalette } from "@/components/diagram/model/palettes";
 import type { DiagramColors } from "@/components/diagram/model/diagramColors";
+import type { NodeShape } from "@/components/diagram/model/layout";
 import { findDatapathIds } from "@/components/diagram/model/nodesAndEdges";
 import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
 import { DiagramSVG } from "./DiagramSVG";
@@ -21,17 +22,45 @@ interface DiagramCanvasProps {
     colors: DiagramColors;
     palette: DiagramPalette;
     filterDatapathIds: Set<string>;
+    zoomControlsRef?: Ref<ReactZoomPanPinchRef>;
     canvasElementRef?: Ref<HTMLDivElement>;
+}
+
+interface NodeInfoButtonProps {
+    nodeShape: NodeShape;
+    borderColor: string;
+    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function NodeInfoButton({ nodeShape, borderColor, onClick }: NodeInfoButtonProps) {
+    return (
+        <ActionIcon
+            className={classes.nodeInfoButton}
+            style={{
+                left: nodeShape.bounds.right * PIXELS_PER_POINT,
+                top: nodeShape.bounds.top * PIXELS_PER_POINT,
+                // Browsers round border widths down to whole pixels but not shadows, so the
+                // outline is a shadow to match the node's SVG border at every zoom
+                border: "none",
+                boxShadow: `inset 0 0 0 ${nodeShape.borderWidth * PIXELS_PER_POINT}px ${borderColor}`,
+            }}
+            radius={0}
+            size="sm"
+            aria-label="Show node details"
+            onClick={onClick}
+        >
+            <FaTerminal />
+        </ActionIcon>
+    );
 }
 
 /**
  * Shows the diagram with zoom and pan. It keeps which node was clicked, highlights the datapaths through that
  * node, and fades the nodes and edges the filter leaves out. Hovering a node shows a button that opens its details.
  */
-export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps>(function DiagramCanvas(
-    { colors, palette, filterDatapathIds, canvasElementRef },
-    zoomControlsRef,
-) {
+export function DiagramCanvas({
+    colors, palette, filterDatapathIds, zoomControlsRef, canvasElementRef,
+}: DiagramCanvasProps) {
     const diagram = useDiagram();
     const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
     const [clickedNodeId, setClickedNodeId] = useState<string | null>(null);
@@ -131,24 +160,11 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
                                 />
                             </div>
                             {hoveredNodeShape && (
-                                <ActionIcon
-                                    className={classes.nodeInfoButton}
-                                    style={{
-                                        left: hoveredNodeShape.bounds.right * PIXELS_PER_POINT,
-                                        top: hoveredNodeShape.bounds.top * PIXELS_PER_POINT,
-                                        // Browsers round border widths down to whole pixels but not shadows, so the
-                                        // outline is a shadow to match the node's SVG border at every zoom
-                                        border: "none",
-                                        boxShadow: `inset 0 0 0 ${hoveredNodeShape.borderWidth * PIXELS_PER_POINT}px ${
-                                            colors.nodeBorderColors.get(hoveredNodeShape.id) ?? palette.defaultNodeBorderColor}`,
-                                    }}
-                                    radius={0}
-                                    size="sm"
-                                    aria-label="Show node details"
+                                <NodeInfoButton
+                                    nodeShape={hoveredNodeShape}
+                                    borderColor={colors.nodeBorderColors.get(hoveredNodeShape.id) ?? palette.defaultNodeBorderColor}
                                     onClick={(event) => openNodeInfo(event, hoveredNodeShape.id)}
-                                >
-                                    <FaTerminal />
-                                </ActionIcon>
+                                />
                             )}
                         </div>
                     </TransformComponent>
@@ -157,4 +173,4 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
             <NodeInfoModal nodeId={infoNodeId} onClose={() => setInfoNodeId(null)} />
         </>
     );
-});
+}
