@@ -7,7 +7,7 @@ export default function Footer() {
         <footer className={classes.footer}>
             <Container className={classes.inner}>
                 <Group>
-                    © 2026 Anne Julian
+                    © 2026 Ocean Exploration Trust and Anne Julian
                 </Group>
                 <Group>
                     <a href="https://github.com/rustycontraption/openrvdas-diagram-frontend" aria-label="This web tool on GitHub"><FaGithub size={22} /></a>

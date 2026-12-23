@@ -1,35 +1,60 @@
 'use client';
 
 import { usePathname } from "next/navigation";
-import { createTheme, MantineProvider, CSSVariablesResolver } from '@mantine/core';
+import { ActionIcon, Alert, createTheme, MantineProvider, CSSVariablesResolver } from '@mantine/core';
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { DiagramSessionProvider } from "@/components/diagram/session/DiagramSessionProvider";
 
 const FULL_WINDOW_PATHS = ["/diagram"];
 
+// The colors of nautiluslive.org's stylesheet. The fixed shades are its own colors: 0 its light blue sections,
+// 4 its dark mode links, 6 its links and buttons, 8 its button hover, 9 its dark blue bands; the rest are blends
+const NAUTILUS_BLUE = [
+  "#e0effa", "#a8def8", "#70ccf5", "#39baf2", "#01a9f0", "#1092d6", "#1f7bbd", "#225e9a", "#244078", "#152c5c",
+] as const;
+
+// Its dark mode grays, which lean navy: 0 its text, 9 its page background
+const NAUTILUS_DARK = [
+  "#e9f2fc", "#b8c3d6", "#8891a4", "#7b8495", "#5d6b89", "#333c4e", "#2a3140", "#202632", "#0b1832", "#060c19",
+] as const;
+
 const theme = createTheme({
-  primaryColor: "gray",
-  primaryShade: { light: 8, dark: 4 },
+  colors: {
+    nautilus: NAUTILUS_BLUE,
+    dark: NAUTILUS_DARK,
+  },
+  primaryColor: "nautilus",
+  primaryShade: { light: 6, dark: 4 },
+  fontFamily: 'var(--font-open-sans), "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  headings: {
+    fontFamily: 'var(--font-lato), Helvetica, Arial, sans-serif',
+    fontWeight: "700",
+  },
+  activeClassName: "",
+  components: {
+    ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
+    Alert: Alert.extend({ defaultProps: { color: "red" } }),
+  },
 });
 
 const resolver: CSSVariablesResolver = (theme) => ({
   variables: {},
   light: {
-    '--mantine-color-gray': theme.colors.dark[8],
-    '--mantine-color-body': '#fffcf5',
-    '--background-color': theme.colors.dark[1],
-    '--foreground-color': theme.colors.dark[8],
-    '--mantine-color-secondary': '#e1dacc',
-    '--mantine-color-hover': theme.colors.teal[4],
+    '--mantine-color-text': '#052940',
+    '--mantine-color-body': '#ffffff',
+    '--background-color': '#ffffff',
+    '--foreground-color': '#052940',
+    '--site-color-secondary': theme.colors.nautilus[9],
+    '--site-color-hover': theme.colors.nautilus[9],
   },
   dark: {
-    '--mantine-color-gray': theme.colors.gray[4],
+    '--mantine-color-text': theme.colors.dark[0],
     '--mantine-color-body': theme.colors.dark[9],
-    '--background-color': theme.colors.dark[4],
-    '--foreground-color': theme.colors.gray[4],
-    '--mantine-color-secondary': theme.colors.dark[5],
-    '--mantine-color-hover': theme.colors.pink[8],
+    '--background-color': theme.colors.dark[9],
+    '--foreground-color': theme.colors.dark[0],
+    '--site-color-secondary': theme.colors.nautilus[9],
+    '--site-color-hover': theme.colors.nautilus[0],
   },
 });
 

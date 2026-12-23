@@ -16,7 +16,6 @@ export function saveDiagram(savedDiagram: SavedDiagram) {
         sessionStorage.setItem(SAVED_DIAGRAM_STORAGE_KEY, JSON.stringify(savedDiagram));
     } catch {
         // Storage can be unavailable or full; the diagram just won't survive a reload
-        //TODO: This is probably a bad pattern
     }
 }
 
