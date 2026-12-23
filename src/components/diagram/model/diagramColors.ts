@@ -1,4 +1,4 @@
-import type { ColorScheme } from "./colorSchemes";
+import type { DiagramPalette } from "./palettes";
 import type { DiagramLayout } from "./layout";
 import type { DiagramEdge, DiagramNode, NodeType } from "./nodesAndEdges";
 
@@ -47,32 +47,32 @@ export interface DiagramColors {
     edgeColors: Map<string, string>;
 }
 
-function assignNodeBorderColors(layout: DiagramLayout, nodes: DiagramNode[], colorScheme: ColorScheme): Map<string, string> {
+function assignNodeBorderColors(layout: DiagramLayout, nodes: DiagramNode[], palette: DiagramPalette): Map<string, string> {
     const coloredNodeIds = new Set(nodes.filter((node) => COLORED_NODE_TYPES.includes(node.nodeType)).map((node) => node.id));
     const coloredNodeShapes = layout.nodes.filter((nodeShape) => coloredNodeIds.has(nodeShape.id));
     return new Map(coloredNodeShapes.map((nodeShape, coloredNodeIndex) =>
-        [nodeShape.id, pickColor(colorScheme.nodeColors, coloredNodeIndex)]));
+        [nodeShape.id, pickColor(palette.nodeColors, coloredNodeIndex)]));
 }
 
 // An edge shares the color of the source it leaves, or else the destination it reaches
-function assignEdgeColors(edges: DiagramEdge[], nodeBorderColors: Map<string, string>, colorScheme: ColorScheme): Map<string, string> {
+function assignEdgeColors(edges: DiagramEdge[], nodeBorderColors: Map<string, string>, palette: DiagramPalette): Map<string, string> {
     return new Map(edges.map((edge) => [
         edge.id,
-        nodeBorderColors.get(edge.tailNodeId) ?? nodeBorderColors.get(edge.headNodeId) ?? colorScheme.defaultEdgeColor,
+        nodeBorderColors.get(edge.tailNodeId) ?? nodeBorderColors.get(edge.headNodeId) ?? palette.defaultEdgeColor,
     ]));
 }
 
 /**
  * The colors of a diagram's groups, node borders and edges. The diagram service only supplies the layout; every
- * color on screen and in the exports comes from here. Loggers have no entry in nodeBorderColors and use the color
- * scheme's default border color.
+ * color on screen and in the exports comes from here. Loggers have no entry in nodeBorderColors and use the
+ * palette's default border color.
  */
 export function assignDiagramColors(
-    layout: DiagramLayout, nodes: DiagramNode[], edges: DiagramEdge[], colorScheme: ColorScheme,
+    layout: DiagramLayout, nodes: DiagramNode[], edges: DiagramEdge[], palette: DiagramPalette,
 ): DiagramColors {
     const groupColors = layout.groups.map((_, groupIndex) => mixColors(
-        pickColor(colorScheme.nodeColors, groupIndex), colorScheme.backgroundColor, GROUP_FILL_BACKGROUND_MIX));
-    const nodeBorderColors = assignNodeBorderColors(layout, nodes, colorScheme);
-    const edgeColors = assignEdgeColors(edges, nodeBorderColors, colorScheme);
+        pickColor(palette.nodeColors, groupIndex), palette.backgroundColor, GROUP_FILL_BACKGROUND_MIX));
+    const nodeBorderColors = assignNodeBorderColors(layout, nodes, palette);
+    const edgeColors = assignEdgeColors(edges, nodeBorderColors, palette);
     return { groupColors, nodeBorderColors, edgeColors };
 }

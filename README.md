@@ -16,11 +16,12 @@ API Gateway HTTP API  →  Lambda (lambda/: pure Python + openrvdas-diagram, pri
   with Graphviz compiled to WebAssembly ([`@hpcc-js/wasm-graphviz`](https://www.npmjs.com/package/@hpcc-js/wasm-graphviz)),
   loaded on first use, and React draws the result as SVG. PNG downloads are made in the browser from that SVG.
 * The site picks every color in the diagram itself; the API's DOT is used only for its layout. The color scheme
-  (Classic or Viridis) is chosen in the workspace's settings panel and remembered per browser. Each scheme has a light
-  and a dark version, and the one matching the site's theme is shown, so switching either needs no API call. The
-  scheme values in `src/components/diagram/model/colorSchemes.ts` are copied from openrvdas-diagram's
-  `color_schemes.py`, so the site and the CLI draw the same colors; keep the two in sync by hand. The SVG has a
-  transparent background; PNG downloads are filled with the background the diagram is shown on.
+  (Classic or Viridis) is chosen in the workspace's settings panel and remembered per browser. Each has a light and a
+  dark version, and the one matching the site's light or dark mode is shown, so switching either needs no API call.
+  The code calls them palettes, because Mantine uses "color scheme" for light and dark. Their values in
+  `src/components/diagram/model/palettes.ts` are copied from openrvdas-diagram's `color_schemes.py`, so the site and
+  the CLI draw the same colors; keep the two in sync by hand. The SVG has a transparent background; PNG downloads are
+  filled with the background the diagram is shown on.
 * The diagram API lives in [`lambda/`](lambda/README.md). Only the API Gateway HTTP API may invoke the Lambda; it has no public address of its own. openrvdas-diagram itself stays a standalone command line tool.
 * Everything runs in AWS region `us-west-2` and was set up manually in the AWS console. The backend resources are described in [lambda/README.md](lambda/README.md#deployed-infrastructure).
 

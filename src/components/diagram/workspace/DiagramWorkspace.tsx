@@ -6,21 +6,22 @@ import { useRouter } from "next/navigation";
 import { Alert, useComputedColorScheme } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
-import { COLOR_SCHEMES, DEFAULT_COLOR_SCHEME_FAMILY, isColorSchemeFamily } from "@/components/diagram/model/colorSchemes";
+import { DEFAULT_PALETTE_NAME, PALETTES, isPaletteName } from "@/components/diagram/model/palettes";
 import { assignDiagramColors } from "@/components/diagram/model/diagramColors";
 import { findDatapathIds } from "@/components/diagram/model/nodesAndEdges";
 import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
-import { ColorSchemeSettings } from "./ColorSchemeSettings";
 import { DiagramCanvas } from "./DiagramCanvas";
 import { DiagramSVG } from "./DiagramSVG";
 import { DOWNLOAD_FILE_STEM, convertSvgToPngBlob, createGraphmlBlob, createSvgBlob, downloadBlob } from "./downloads";
 import { NodeFilters } from "./NodeFilters";
+import { PaletteSettings } from "./PaletteSettings";
 import { SettingsPanel } from "./SettingsPanel";
 import { WorkspaceToolbar } from "./WorkspaceToolbar";
 import classes from "./DiagramWorkspace.module.css";
 
 const ZOOM_ANIMATION_MILLISECONDS = 200;
-const COLOR_SCHEME_FAMILY_STORAGE_KEY = "openrvdas-diagram:color-scheme-family";
+// Keeps its old name so the palette a browser already saved still loads
+const PALETTE_NAME_STORAGE_KEY = "openrvdas-diagram:color-scheme-family";
 
 /**
  * The toolbar, canvas and settings for the current diagram. It owns the workspace state, including which nodes are
@@ -32,20 +33,20 @@ export function DiagramWorkspace() {
     const router = useRouter();
     const zoomControlsRef = useRef<ReactZoomPanPinchRef>(null);
     const canvasElementRef = useRef<HTMLDivElement>(null);
-    const theme = useComputedColorScheme("light");
+    const computedColorScheme = useComputedColorScheme("light");
     const [isSettingsOpen, setIsSettingsOpen] = useLocalStorage({ key: "openrvdas-diagram:settings-open", defaultValue: false });
     const [workspaceErrorMessage, setWorkspaceErrorMessage] = useState<string | null>(null);
     const [filterNodeIds, setFilterNodeIds] = useState<string[]>([]);
-    const [storedColorSchemeFamily, setColorSchemeFamily] = useLocalStorage<string>({
-        key: COLOR_SCHEME_FAMILY_STORAGE_KEY,
-        defaultValue: DEFAULT_COLOR_SCHEME_FAMILY,
+    const [storedPaletteName, setPaletteName] = useLocalStorage<string>({
+        key: PALETTE_NAME_STORAGE_KEY,
+        defaultValue: DEFAULT_PALETTE_NAME,
     });
 
-    const colorSchemeFamily = isColorSchemeFamily(storedColorSchemeFamily) ? storedColorSchemeFamily : DEFAULT_COLOR_SCHEME_FAMILY;
-    const colorScheme = COLOR_SCHEMES[colorSchemeFamily][theme];
+    const paletteName = isPaletteName(storedPaletteName) ? storedPaletteName : DEFAULT_PALETTE_NAME;
+    const palette = PALETTES[paletteName][computedColorScheme];
     const diagramColors = useMemo(
-        () => assignDiagramColors(diagram.layout, diagram.nodes, diagram.edges, colorScheme),
-        [diagram.layout, diagram.nodes, diagram.edges, colorScheme],
+        () => assignDiagramColors(diagram.layout, diagram.nodes, diagram.edges, palette),
+        [diagram.layout, diagram.nodes, diagram.edges, palette],
     );
     const filterDatapathIds = useMemo(
         () => findDatapathIds(diagram.datapaths, filterNodeIds),
@@ -58,7 +59,7 @@ export function DiagramWorkspace() {
             <DiagramSVG
                 layout={diagram.layout}
                 colors={diagramColors}
-                colorScheme={colorScheme}
+                palette={palette}
             />,
         );
     }
@@ -118,13 +119,13 @@ export function DiagramWorkspace() {
                     ref={zoomControlsRef}
                     canvasElementRef={canvasElementRef}
                     colors={diagramColors}
-                    colorScheme={colorScheme}
+                    palette={palette}
                     filterDatapathIds={filterDatapathIds}
                 />
                 <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
-                    <ColorSchemeSettings
-                        colorSchemeFamily={colorSchemeFamily}
-                        onColorSchemeFamilyChange={setColorSchemeFamily}
+                    <PaletteSettings
+                        paletteName={paletteName}
+                        onPaletteNameChange={setPaletteName}
                     />
                     <NodeFilters
                         filterNodeIds={filterNodeIds}

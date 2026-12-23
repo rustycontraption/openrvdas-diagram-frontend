@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { ColorScheme } from "@/components/diagram/model/colorSchemes";
+import type { DiagramPalette } from "@/components/diagram/model/palettes";
 import type { DiagramColors } from "@/components/diagram/model/diagramColors";
 import type { DiagramLayout, TextShape } from "@/components/diagram/model/layout";
 import classes from "./DiagramSVG.module.css";
@@ -7,7 +7,7 @@ import classes from "./DiagramSVG.module.css";
 interface DiagramSVGProps {
     layout: DiagramLayout;
     colors: DiagramColors;
-    colorScheme: ColorScheme;
+    palette: DiagramPalette;
     highlightedIds?: Set<string>;
     filterDatapathIds?: Set<string>;
 }
@@ -30,13 +30,13 @@ function DiagramText({ label }: { label: TextShape | null }) {
 }
 
 /**
- * Draws the diagram as SVG from the Graphviz layout. Colors come from the color scheme; the highlight and fade are
- * CSS classes, so they show over any color scheme. Each node carries its id in data-node-id for click handling.
+ * Draws the diagram as SVG from the Graphviz layout. Colors come from the palette; the highlight and fade are CSS
+ * classes, so they show over any palette. Each node carries its id in data-node-id for click handling.
  * It takes the layout as a prop instead of calling useDiagram, because the exports render it with
  * renderToStaticMarkup, which runs outside the diagram session's provider.
  */
 export function DiagramSVG({
-    layout, colors, colorScheme, highlightedIds = new Set(), filterDatapathIds = new Set(),
+    layout, colors, palette, highlightedIds = new Set(), filterDatapathIds = new Set(),
 }: DiagramSVGProps) {
     // An empty filter shows the whole diagram
     function isFaded(id: string): boolean {
@@ -53,7 +53,7 @@ export function DiagramSVG({
             width={`${layout.width}pt`}
             height={`${layout.height}pt`}
             viewBox={`0 0 ${layout.width} ${layout.height}`}
-            fill={colorScheme.textColor}
+            fill={palette.textColor}
         >
             {layout.groups.map((group, groupIndex) => (
                 <g key={groupIndex}>
@@ -80,8 +80,8 @@ export function DiagramSVG({
                 <g key={node.id} data-node-id={node.id} className={nodeOrEdgeClassName(classes.node, node.id)}>
                     <path
                         d={node.outlinePath}
-                        fill={colorScheme.nodeFillColor}
-                        stroke={colors.nodeBorderColors.get(node.id) ?? colorScheme.defaultNodeBorderColor}
+                        fill={palette.nodeFillColor}
+                        stroke={colors.nodeBorderColors.get(node.id) ?? palette.defaultNodeBorderColor}
                         strokeWidth={node.borderWidth}
                     />
                     <DiagramText label={node.label} />

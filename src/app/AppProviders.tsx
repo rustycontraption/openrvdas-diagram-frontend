@@ -42,21 +42,19 @@ const resolver: CSSVariablesResolver = (theme) => ({
   variables: {},
   light: {
     '--mantine-color-text': '#052940',
-    '--mantine-color-gray': '#052940',
     '--mantine-color-body': '#ffffff',
     '--background-color': '#ffffff',
     '--foreground-color': '#052940',
-    '--mantine-color-secondary': theme.colors.nautilus[9],
-    '--mantine-color-hover': theme.colors.nautilus[9],
+    '--site-color-secondary': theme.colors.nautilus[9],
+    '--site-color-hover': theme.colors.nautilus[9],
   },
   dark: {
     '--mantine-color-text': theme.colors.dark[0],
-    '--mantine-color-gray': theme.colors.dark[0],
     '--mantine-color-body': theme.colors.dark[9],
     '--background-color': theme.colors.dark[9],
     '--foreground-color': theme.colors.dark[0],
-    '--mantine-color-secondary': theme.colors.nautilus[9],
-    '--mantine-color-hover': theme.colors.nautilus[0],
+    '--site-color-secondary': theme.colors.nautilus[9],
+    '--site-color-hover': theme.colors.nautilus[0],
   },
 });
 

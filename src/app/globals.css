@@ -50,9 +50,9 @@ pre {
 }
 
 button:hover {
-  color: var(--mantine-color-hover);
+  color: var(--site-color-hover);
 }
 
 a:hover {
-  color: var(--mantine-color-hover);
+  color: var(--site-color-hover);
 }

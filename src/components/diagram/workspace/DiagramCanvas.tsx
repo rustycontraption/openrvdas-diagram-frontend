@@ -2,7 +2,7 @@ import { forwardRef, useMemo, useRef, useState, type MouseEvent, type PointerEve
 import { ActionIcon } from "@mantine/core";
 import { FaTerminal } from "react-icons/fa";
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
-import type { ColorScheme } from "@/components/diagram/model/colorSchemes";
+import type { DiagramPalette } from "@/components/diagram/model/palettes";
 import type { DiagramColors } from "@/components/diagram/model/diagramColors";
 import { findDatapathIds } from "@/components/diagram/model/nodesAndEdges";
 import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
@@ -19,7 +19,7 @@ const PIXELS_PER_POINT = 4 / 3;
 
 interface DiagramCanvasProps {
     colors: DiagramColors;
-    colorScheme: ColorScheme;
+    palette: DiagramPalette;
     filterDatapathIds: Set<string>;
     canvasElementRef?: Ref<HTMLDivElement>;
 }
@@ -29,7 +29,7 @@ interface DiagramCanvasProps {
  * node, and fades the nodes and edges the filter leaves out. Hovering a node shows a button that opens its details.
  */
 export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps>(function DiagramCanvas(
-    { colors, colorScheme, filterDatapathIds, canvasElementRef },
+    { colors, palette, filterDatapathIds, canvasElementRef },
     zoomControlsRef,
 ) {
     const diagram = useDiagram();
@@ -125,7 +125,7 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
                                 <DiagramSVG
                                     layout={diagram.layout}
                                     colors={colors}
-                                    colorScheme={colorScheme}
+                                    palette={palette}
                                     highlightedIds={highlightedIds}
                                     filterDatapathIds={filterDatapathIds}
                                 />
@@ -140,7 +140,7 @@ export const DiagramCanvas = forwardRef<ReactZoomPanPinchRef, DiagramCanvasProps
                                         // outline is a shadow to match the node's SVG border at every zoom
                                         border: "none",
                                         boxShadow: `inset 0 0 0 ${hoveredNodeShape.borderWidth * PIXELS_PER_POINT}px ${
-                                            colors.nodeBorderColors.get(hoveredNodeShape.id) ?? colorScheme.defaultNodeBorderColor}`,
+                                            colors.nodeBorderColors.get(hoveredNodeShape.id) ?? palette.defaultNodeBorderColor}`,
                                     }}
                                     radius={0}
                                     size="sm"
