@@ -20,7 +20,6 @@ export function NodeInfoModal({ nodeId, onClose }: NodeInfoModalProps) {
                     {loggerConfig && <Text>{stringify(loggerConfig.source_file)}</Text>}
                     {loggerConfig && <Code block>
                         {stringify(loggerConfig.configs)}
-                        {stringify(loggerConfig.template_source_file)}
                     </Code>}
                     {templateConfig && <Text>{stringify(templateName)} ({stringify(templateConfig.source_file)})</Text>}
                     {templateConfig && <Code block>
