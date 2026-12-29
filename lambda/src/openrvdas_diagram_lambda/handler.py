@@ -30,7 +30,7 @@ def json_response(status_code, body):
     return {
         "statusCode": status_code,
         "headers": {"Content-Type": "application/json"},
-        "body": json.dumps(body),
+        "body": json.dumps(body, default=str),
     }
 
 
@@ -107,7 +107,9 @@ def generate_diagram(config_files, template_files, graphml_formats):
         template_dir = Path(working_directory) / TEMPLATE_DIRECTORY_NAME
         write_yaml_files(config_dir, config_files)
         write_yaml_files(template_dir, template_files)
-        inventory = LoggerInventoryBuilder().collectAndParseLoggers(config_dir=config_dir, template_dir=template_dir)
+        builder = LoggerInventoryBuilder(config_dir=config_dir, template_dir=template_dir)
+        inventory = builder.collectAndParseLoggers()
+        logger_configs = builder.loggerConfigsByNodeId()
     generic_graphml = GraphmlBuilder(inventory, graphml_format=GRAPHML_FORMAT_GENERIC).to_xml()
     graphml_by_format = { 
         graphml_format: generic_graphml if graphml_format == GRAPHML_FORMAT_GENERIC
@@ -115,7 +117,7 @@ def generate_diagram(config_files, template_files, graphml_formats):
         for graphml_format in graphml_formats
     }
 
-    return {"dot": GraphmlRenderer(generic_graphml).to_dot(), "graphml": graphml_by_format}
+    return {"dot": GraphmlRenderer(generic_graphml).to_dot(), "graphml": graphml_by_format, "loggerConfigs": logger_configs}
 
 
 def log_unexpected_error(request_id, error):

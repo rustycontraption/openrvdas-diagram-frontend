@@ -15,6 +15,16 @@
     height: 100% !important;
 }
 
+.diagramArea {
+    position: relative;
+}
+
+/* Centered on the top right corner of the hovered node */
+.nodeInfoButton {
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+
 .diagram {
     user-select: none;
 
@@ -22,27 +32,4 @@
         display: block;
         max-width: none;
     }
-}
-
-/* Graphviz gives every node <g> the class "node" and every edge <g> the class "edge" */
-.highlighted:global(.node) :is(path, polygon, ellipse) {
-    fill: #ff0000;
-}
-
-.highlighted:global(.edge) path {
-    stroke: #ff0000;
-}
-
-.highlighted:global(.edge) polygon {
-    fill: #ff0000;
-    stroke: #ff0000;
-}
-
-.highlighted:is(:global(.node), :global(.edge)) text {
-    fill: #ffffff;
-}
-
-.faded {
-    opacity: 0.15;
-    pointer-events: none;
 }

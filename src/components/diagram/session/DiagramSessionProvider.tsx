@@ -57,6 +57,7 @@ export function DiagramSessionProvider({ children }: { children: React.ReactNode
         await showDiagram({
             dot: result.dot,
             graphml: result.graphml,
+            loggerConfigs: result.loggerConfigs,
             summary: describeUpload(configFiles.length, templateFiles.length),
         }, requestNumber);
     }, [configFiles, templateFiles, showDiagram]);
@@ -91,4 +92,13 @@ export function useDiagramSession(): DiagramSession {
         throw new Error("useDiagramSession must be used inside DiagramSessionProvider");
     }
     return session;
+}
+
+// For components under the diagram page, which only renders once a diagram exists
+export function useDiagram(): Diagram {
+    const { diagram } = useDiagramSession();
+    if (!diagram) {
+        throw new Error("useDiagram must be used once a diagram is shown");
+    }
+    return diagram;
 }

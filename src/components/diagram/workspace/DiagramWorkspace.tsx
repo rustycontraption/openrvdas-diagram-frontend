@@ -1,83 +1,67 @@
 'use client'
 
 import { useMemo, useRef, useState } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { useRouter } from "next/navigation";
 import { Alert, useComputedColorScheme } from "@mantine/core";
-import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
+import { useLocalStorage } from "@mantine/hooks";
 import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
-import { COLOR_SCHEMES, DEFAULT_COLOR_SCHEME_FAMILY, isColorSchemeFamily } from "@/components/diagram/model/colorSchemes";
-import type { Diagram } from "@/components/diagram/model/diagram";
-import { findDatapathDotNames } from "@/components/diagram/model/graph";
-import { paintSvgText } from "@/components/diagram/model/paintDiagram";
-import { ColorSchemeSettings } from "./ColorSchemeSettings";
+import { DEFAULT_PALETTE_NAME, PALETTES, isPaletteName } from "@/components/diagram/model/palettes";
+import { assignDiagramColors } from "@/components/diagram/model/diagramColors";
+import { findDatapathIds } from "@/components/diagram/model/nodesAndEdges";
+import { useDiagram } from "@/components/diagram/session/DiagramSessionProvider";
 import { DiagramCanvas } from "./DiagramCanvas";
+import { DiagramSVG } from "./DiagramSVG";
 import { DOWNLOAD_FILE_STEM, convertSvgToPngBlob, createGraphmlBlob, createSvgBlob, downloadBlob } from "./downloads";
 import { NodeFilters } from "./NodeFilters";
+import { PaletteSettings } from "./PaletteSettings";
 import { SettingsPanel } from "./SettingsPanel";
 import { WorkspaceToolbar } from "./WorkspaceToolbar";
 import classes from "./DiagramWorkspace.module.css";
 
 const ZOOM_ANIMATION_MILLISECONDS = 200;
-const COLOR_SCHEME_FAMILY_STORAGE_KEY = "openrvdas-diagram:color-scheme-family";
-
-interface DiagramWorkspaceProps {
-    diagram: Diagram;
-}
+// Keeps its old name so the palette a browser already saved still loads
+const PALETTE_NAME_STORAGE_KEY = "openrvdas-diagram:color-scheme-family";
 
 /**
- * The toolbar, canvas and settings for one diagram. It owns the workspace state, including which nodes are
- * selected, and passes it to its children as props. The page gives it a new key for each new diagram, which
- * resets the selection and zoom.
+ * The toolbar, canvas and settings for the current diagram. It owns the workspace state, including which nodes are
+ * in the filter, and passes it to its children as props; they read the diagram itself with useDiagram. The page gives
+ * it a new key for each new diagram, which resets the filter, the clicked node and the zoom.
  */
-export function DiagramWorkspace({
-    diagram,
-}: DiagramWorkspaceProps) {
+export function DiagramWorkspace() {
+    const diagram = useDiagram();
     const router = useRouter();
     const zoomControlsRef = useRef<ReactZoomPanPinchRef>(null);
     const canvasElementRef = useRef<HTMLDivElement>(null);
-    const theme = useComputedColorScheme("light");
-    const isNarrowScreen = useMediaQuery("(max-width: 48em)") ?? false;
+    const computedColorScheme = useComputedColorScheme("light");
     const [isSettingsOpen, setIsSettingsOpen] = useLocalStorage({ key: "openrvdas-diagram:settings-open", defaultValue: false });
     const [workspaceErrorMessage, setWorkspaceErrorMessage] = useState<string | null>(null);
-    const [selectedNodeNames, setSelectedNodeNames] = useState<string[]>([]);
-    const [filteredNodeNames, setFilteredNodeNames] = useState<string[]>([]);
-    const [storedColorSchemeFamily, setColorSchemeFamily] = useLocalStorage<string>({
-        key: COLOR_SCHEME_FAMILY_STORAGE_KEY,
-        defaultValue: DEFAULT_COLOR_SCHEME_FAMILY,
+    const [filterNodeIds, setFilterNodeIds] = useState<string[]>([]);
+    const [storedPaletteName, setPaletteName] = useLocalStorage<string>({
+        key: PALETTE_NAME_STORAGE_KEY,
+        defaultValue: DEFAULT_PALETTE_NAME,
     });
 
-    const colorSchemeFamily = isColorSchemeFamily(storedColorSchemeFamily) ? storedColorSchemeFamily : DEFAULT_COLOR_SCHEME_FAMILY;
-    const colorScheme = COLOR_SCHEMES[colorSchemeFamily][theme];
-    const highlightedDotNames = useMemo(
-        () => findDatapathDotNames(diagram.datapaths, selectedNodeNames),
-        [diagram.datapaths, selectedNodeNames],
+    const paletteName = isPaletteName(storedPaletteName) ? storedPaletteName : DEFAULT_PALETTE_NAME;
+    const palette = PALETTES[paletteName][computedColorScheme];
+    const diagramColors = useMemo(
+        () => assignDiagramColors(diagram.layout, diagram.nodes, diagram.edges, palette),
+        [diagram.layout, diagram.nodes, diagram.edges, palette],
     );
-    const filteredDotNames = useMemo(
-        () => findDatapathDotNames(diagram.datapaths, filteredNodeNames),
-        [diagram.datapaths, filteredNodeNames],
+    const filterDatapathIds = useMemo(
+        () => findDatapathIds(diagram.datapaths, filterNodeIds),
+        [diagram.datapaths, filterNodeIds],
     );
 
-    function handleNodeClick(dotName: string) {
-        setSelectedNodeNames([dotName]);
-    }
-
-    function handleBackgroundClick() {
-        setSelectedNodeNames([]);
-    }
-
-    function handleToggleNode(dotName: string) {
-        setFilteredNodeNames((previouslySelectedNames) => previouslySelectedNames.includes(dotName)
-            ? previouslySelectedNames.filter((selectedName) => selectedName !== dotName)
-            : [...previouslySelectedNames, dotName]);
-    }
-
-    function handleDeselectNode(dotName: string) {
-        setFilteredNodeNames((previouslySelectedNames) =>
-            previouslySelectedNames.filter((selectedName) => selectedName !== dotName));
-    }
-
-    function handleClearFilters() {
-        setFilteredNodeNames([]);
+    // Exports are drawn without the on-screen highlight and fade
+    function renderExportSvgText(): string {
+        return renderToStaticMarkup(
+            <DiagramSVG
+                layout={diagram.layout}
+                colors={diagramColors}
+                palette={palette}
+            />,
+        );
     }
 
     async function exportFile(formatName: string, fileName: string, createFile: () => Blob | Promise<Blob>) {
@@ -91,7 +75,7 @@ export function DiagramWorkspace({
 
     function handleExportSvg() {
         return exportFile("SVG", `${DOWNLOAD_FILE_STEM}.svg`,
-            () => createSvgBlob(paintSvgText(diagram.svg, colorScheme)));
+            () => createSvgBlob(renderExportSvgText()));
     }
 
     function handleExportPng() {
@@ -100,7 +84,7 @@ export function DiagramWorkspace({
             ? getComputedStyle(canvasElementRef.current).backgroundColor
             : "white";
         return exportFile("PNG", `${DOWNLOAD_FILE_STEM}.png`,
-            () => convertSvgToPngBlob(paintSvgText(diagram.svg, colorScheme), backgroundColor));
+            () => convertSvgToPngBlob(renderExportSvgText(), backgroundColor));
     }
 
     function handleExportGraphml() {
@@ -114,7 +98,6 @@ export function DiagramWorkspace({
     return (
         <div className={classes.workspace}>
             <WorkspaceToolbar
-                summary={diagram.summary}
                 isSettingsOpen={isSettingsOpen}
                 onEditFiles={() => router.push("/")}
                 onZoomIn={() => zoomControlsRef.current?.zoomIn(undefined, ZOOM_ANIMATION_MILLISECONDS)}
@@ -127,32 +110,26 @@ export function DiagramWorkspace({
                 onToggleSettings={() => setIsSettingsOpen((wasOpen) => !wasOpen)}
             />
             {workspaceErrorMessage && (
-                <Alert color="red" withCloseButton onClose={() => setWorkspaceErrorMessage(null)} radius={0}>
+                <Alert withCloseButton onClose={() => setWorkspaceErrorMessage(null)} radius={0}>
                     {workspaceErrorMessage}
                 </Alert>
             )}
             <div className={classes.body}>
                 <DiagramCanvas
-                    ref={zoomControlsRef}
+                    zoomControlsRef={zoomControlsRef}
                     canvasElementRef={canvasElementRef}
-                    svgRoot={diagram.svgRoot}
-                    colorScheme={colorScheme}
-                    highlightedDotNames={highlightedDotNames}
-                    filteredDotNames={filteredDotNames}
-                    onNodeClick={handleNodeClick}
-                    onBackgroundClick={handleBackgroundClick}
+                    colors={diagramColors}
+                    palette={palette}
+                    filterDatapathIds={filterDatapathIds}
                 />
-                <SettingsPanel isOpen={isSettingsOpen} isNarrowScreen={isNarrowScreen} onClose={() => setIsSettingsOpen(false)}>
-                    <ColorSchemeSettings
-                        colorSchemeFamily={colorSchemeFamily}
-                        onColorSchemeFamilyChange={setColorSchemeFamily}
+                <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
+                    <PaletteSettings
+                        paletteName={paletteName}
+                        onPaletteNameChange={setPaletteName}
                     />
                     <NodeFilters
-                        nodes={diagram.nodes}
-                        selectedNodeNames={filteredNodeNames}
-                        onToggleNode={handleToggleNode}
-                        onDeselectNode={handleDeselectNode}
-                        onClearFilters={handleClearFilters}
+                        filterNodeIds={filterNodeIds}
+                        setFilterNodeIds={setFilterNodeIds}
                     />
                 </SettingsPanel>
             </div>

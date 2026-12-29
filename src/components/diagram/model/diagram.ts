@@ -1,35 +1,26 @@
-import { readDiagramGraph, type Datapath, type DiagramNode } from "./graph";
-import { parseDiagramSvg, renderSvg } from "./svg";
-import type { GraphmlFormats } from "@/components/diagram/api/types";
+import { getNodesAndDatapaths, type Datapath, type DiagramEdge, type DiagramNode } from "./nodesAndEdges";
+import { layOutDot, type DiagramLayout } from "./layout";
+import type { GraphmlFormats, LoggerConfig } from "@/components/diagram/api/types";
 
 export interface Diagram {
     id: number;
     // The diagram service's DOT supplies the layout only; the browser colors it
     dot: string;
-    // Kept as text so exports start from a clean copy, without the on-screen colors or highlight
-    svg: string;
-    svgRoot: SVGSVGElement;
+    layout: DiagramLayout;
     nodes: DiagramNode[];
+    edges: DiagramEdge[];
     datapaths: Datapath[];
     graphml: Record<GraphmlFormats, string>;
     summary: string;
+    loggerConfigs: LoggerConfig;
 }
 
 // The parts of a diagram that come from the diagram service; everything else is rebuilt from them
-export type SavedDiagram = Pick<Diagram, "dot" | "graphml" | "summary">;
+export type SavedDiagram = Pick<Diagram, "dot" | "graphml" | "summary" | "loggerConfigs">;
 
-function parseSvgRoot(svg: string): SVGSVGElement {
-    const svgRoot = parseDiagramSvg(svg);
-    if (!svgRoot) {
-        throw new Error("The rendered diagram is not a valid SVG.");
-    }
-    return svgRoot;
-}
-
-// Lays out the DOT as SVG, then reads the nodes and datapaths from it
+// Reads the nodes and datapaths from the GraphML, and lays out the DOT to draw them
 export async function buildDiagram(savedDiagram: SavedDiagram, id: number): Promise<Diagram> {
-    const svg = await renderSvg(savedDiagram.dot);
-    const svgRoot = parseSvgRoot(svg);
-    const { nodes, datapaths } = readDiagramGraph(svgRoot);
-    return { ...savedDiagram, id, svg, svgRoot, nodes, datapaths };
+    const { nodes, edges, datapaths } = getNodesAndDatapaths(savedDiagram.graphml.generic);
+    const layout = await layOutDot(savedDiagram.dot);
+    return { ...savedDiagram, id, layout, nodes, edges, datapaths };
 }

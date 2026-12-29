@@ -1,8 +1,8 @@
-export type DiagramTheme = "light" | "dark";
+export type LightOrDark = "light" | "dark";
 
-export type ColorSchemeFamily = "classic" | "viridis";
+export type PaletteName = "classic" | "viridis";
 
-export interface ColorScheme {
+export interface DiagramPalette {
     // Given to sources and destinations, and to the edges that leave or reach them
     nodeColors: readonly string[];
     nodeFillColor: string;
@@ -17,8 +17,9 @@ export interface ColorScheme {
 const LIGHT_BACKGROUND_COLOR = "#FFFFFF";
 const DARK_BACKGROUND_COLOR = "#1E1E1E";
 
-// The values match openrvdas-diagram's color_schemes.py, so the site and the CLI draw the same colors
-export const COLOR_SCHEMES: Record<ColorSchemeFamily, Record<DiagramTheme, ColorScheme>> = {
+// The values match openrvdas-diagram's color_schemes.py, so the site and the CLI draw the same colors. The tool calls
+// them color schemes; here they are palettes, because Mantine already uses "color scheme" for light and dark
+export const PALETTES: Record<PaletteName, Record<LightOrDark, DiagramPalette>> = {
     classic: {
         light: {
             // Seven evenly spaced hues around the color wheel, dark enough to show up on white
@@ -61,13 +62,13 @@ export const COLOR_SCHEMES: Record<ColorSchemeFamily, Record<DiagramTheme, Color
     },
 };
 
-export const COLOR_SCHEME_FAMILY_OPTIONS: { value: ColorSchemeFamily; label: string }[] = [
+export const PALETTE_NAME_OPTIONS: { value: PaletteName; label: string }[] = [
     { value: "classic", label: "Classic" },
     { value: "viridis", label: "Viridis" },
 ];
 
-export const DEFAULT_COLOR_SCHEME_FAMILY: ColorSchemeFamily = "classic";
+export const DEFAULT_PALETTE_NAME: PaletteName = "classic";
 
-export function isColorSchemeFamily(value: unknown): value is ColorSchemeFamily {
-    return typeof value === "string" && value in COLOR_SCHEMES;
+export function isPaletteName(value: unknown): value is PaletteName {
+    return typeof value === "string" && value in PALETTES;
 }

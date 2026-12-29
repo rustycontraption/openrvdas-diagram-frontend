@@ -58,7 +58,7 @@ export default function Home() {
                         Generate diagram
                     </Button>
                     {displayedError && (
-                        <Alert color="red" title="Diagram could not be generated">
+                        <Alert title="Diagram could not be generated">
                             <pre>{displayedError.message}</pre>
                             {displayedError.referenceId && (
                                 <Text size="xs" mt="xs">Reference ID: {displayedError.referenceId}</Text>

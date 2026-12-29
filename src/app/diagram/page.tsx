@@ -24,10 +24,5 @@ export default function DiagramWorkspacePage() {
         return <Center h="60vh"><Loader /></Center>;
     }
 
-    return (
-        <DiagramWorkspace
-            key={diagram.id}
-            diagram={diagram}
-        />
-    );
+    return <DiagramWorkspace key={diagram.id} />;
 }

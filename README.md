@@ -6,22 +6,64 @@ Web frontend for [openrvdas-diagram](https://github.com/rustycontraption/openrvd
 
 ```
 Browser (static Next.js site on AWS Amplify Hosting)
-   │  POST /diagram  {configFiles, templateFiles}        ▲  {dot, graphml}
+   │  POST /diagram  {configFiles, templateFiles}        ▲  {dot, graphml, loggerConfigs}
    ▼                                                      │
 API Gateway HTTP API  →  Lambda (lambda/: pure Python + openrvdas-diagram, private)
 ```
 
 * The site is a static export (`output: "export"`). It has no server code and stores nothing.
-* The Lambda returns Graphviz DOT text. The browser lays it out and draws it as SVG with Graphviz compiled to
-  WebAssembly ([`@hpcc-js/wasm-graphviz`](https://www.npmjs.com/package/@hpcc-js/wasm-graphviz)), loaded on first use.
-  PNG downloads are made in the browser from that SVG.
-* Colors come from openrvdas-diagram's color schemes. The color scheme (Classic or Viridis) is chosen in the
-  workspace's settings panel and remembered per browser. The site asks the API for that scheme's light and dark
-  versions and shows the one matching the site's theme, so switching theme swaps the diagram instantly; choosing
-  another scheme fetches its pair and frees the previous one, so only one scheme is held in memory. The SVG has a
-  transparent background; PNG downloads are filled with the background the diagram is shown on.
+* The Lambda returns Graphviz DOT text, the diagram's GraphML, and each logger's config. The browser lays out the DOT
+  with Graphviz compiled to WebAssembly ([`@hpcc-js/wasm-graphviz`](https://www.npmjs.com/package/@hpcc-js/wasm-graphviz)),
+  loaded on first use, and React draws the result as SVG. PNG downloads are made in the browser from that SVG.
+* The site picks every color in the diagram itself; the API's DOT is used only for its layout. The color scheme
+  (Classic or Viridis) is chosen in the workspace's settings panel and remembered per browser. Each has a light and a
+  dark version, and the one matching the site's light or dark mode is shown, so switching either needs no API call.
+  The code calls them palettes, because Mantine uses "color scheme" for light and dark. Their values in
+  `src/components/diagram/model/palettes.ts` are copied from openrvdas-diagram's `color_schemes.py`, so the site and
+  the CLI draw the same colors; keep the two in sync by hand. The SVG has a transparent background; PNG downloads are
+  filled with the background the diagram is shown on.
 * The diagram API lives in [`lambda/`](lambda/README.md). Only the API Gateway HTTP API may invoke the Lambda; it has no public address of its own. openrvdas-diagram itself stays a standalone command line tool.
 * Everything runs in AWS region `us-west-2` and was set up manually in the AWS console. The backend resources are described in [lambda/README.md](lambda/README.md#deployed-infrastructure).
+
+## Frontend Code
+
+The diagram code is in `src/components/diagram/`:
+
+* `api/`: the request to the diagram API, its response types, and the error messages users see.
+* `model/`: plain TypeScript, no React. Turns the API's response into what the page draws.
+* `session/`: the React context that carries the uploaded files and the current diagram between the two pages, and
+  keeps the last diagram in `sessionStorage`.
+* `workspace/`: the components of the `/diagram` page. Each one reads the diagram itself with `useDiagram()`;
+  `DiagramWorkspace` passes them the workspace state, such as the colors and the filter, as props.
+
+### How a diagram gets on screen
+
+1. The upload page (`src/app/page.tsx`) calls `generateDiagram` in `session/DiagramSessionProvider.tsx`.
+2. `requestDiagram` (`api/client.ts`) sends the files' text to the API.
+3. `buildDiagram` (`model/diagram.ts`) reads the response two ways:
+   * `getNodesAndDatapaths` (`model/nodesAndEdges.ts`) reads the nodes, edges and datapaths from the GraphML.
+   * `layOutDot` (`model/layout.ts`) lays out the DOT with Graphviz and keeps the shapes to draw.
+4. The diagram page (`src/app/diagram/page.tsx`) shows `DiagramWorkspace`. It picks the colors with
+   `assignDiagramColors` (`model/diagramColors.ts`) and passes them to `DiagramCanvas`, which handles zoom, pan and
+   clicks and draws the diagram with `DiagramSVG`. The SVG and PNG exports draw the same `DiagramSVG`.
+
+After a reload, the diagram page rebuilds the last diagram from `sessionStorage` with `restoreSavedDiagram`. The
+uploaded files are kept only in memory, so they have to be chosen again before the diagram can be regenerated.
+
+### Two lists of nodes
+
+A `Diagram` holds each node twice, once from each part of the API's response:
+
+* `diagram.nodes`, from the GraphML: what the node is, its label and its type (`source`, `logger` or `destination`).
+* `diagram.layout.nodes`, from Graphviz: where the node is drawn, its outline, label position and bounds.
+
+The DOT gives each node its GraphML id, so both lists share the same ids, and code that needs both looks one up by the
+other's id (for example `assignNodeBorderColors` in `model/diagramColors.ts`). Edges work the same way, with ids like
+`e0`. `loggerConfigs.loggers` is keyed by the same node ids.
+
+A datapath (`Datapath` in `model/nodesAndEdges.ts`) is one source and every node and edge downstream of it. Clicking a
+node highlights the datapaths through it, and the filter in the settings panel fades everything outside the datapaths
+through the nodes picked there.
 
 ## Local Development Setup
 ### Requirements:

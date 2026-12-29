@@ -17,8 +17,8 @@ export function createGraphmlBlob(graphml: string): Blob {
     return new Blob([graphml], { type: GRAPHML_MIME_TYPE });
 }
 
-export function createSvgBlob(svg: string): Blob {
-    return new Blob([svg], { type: SVG_MIME_TYPE });
+export function createSvgBlob(svgText: string): Blob {
+    return new Blob([svgText], { type: SVG_MIME_TYPE });
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -30,8 +30,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     });
 }
 
-export async function convertSvgToPngBlob(svg: string, backgroundColor: string, scale = 2): Promise<Blob> {
-    const svgUrl = URL.createObjectURL(createSvgBlob(svg));
+export async function convertSvgToPngBlob(svgText: string, backgroundColor: string, scale = 2): Promise<Blob> {
+    const svgUrl = URL.createObjectURL(createSvgBlob(svgText));
     try {
         const image = await loadImage(svgUrl);
         const canvas = document.createElement("canvas");

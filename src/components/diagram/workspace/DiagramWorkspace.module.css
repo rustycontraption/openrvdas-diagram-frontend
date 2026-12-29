@@ -1,5 +1,5 @@
 .workspace {
-    height: calc(100dvh - 56px);
+    height: calc(100dvh - 46px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
