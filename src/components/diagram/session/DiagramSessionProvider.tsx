@@ -12,7 +12,7 @@ interface DiagramSession {
     setConfigFiles: (files: File[]) => void;
     setTemplateFiles: (files: File[]) => void;
     diagram: Diagram | null;
-    generateDiagram: () => Promise<void>;
+    generateDiagram: (configFiles: File[], templateFiles: File[]) => Promise<void>;
     restoreSavedDiagram: () => Promise<boolean>;
 }
 
@@ -47,7 +47,7 @@ export function DiagramSessionProvider({ children }: { children: React.ReactNode
         saveDiagram(savedDiagram);
     }, []);
 
-    const generateDiagram = useCallback(async () => {
+    const generateDiagram = useCallback(async (configFiles: File[], templateFiles: File[]) => {
         const requestNumber = ++latestRequestNumber.current;
         const result = await requestDiagram({
             configFiles: await readYamlFiles(configFiles),
@@ -60,7 +60,7 @@ export function DiagramSessionProvider({ children }: { children: React.ReactNode
             loggerConfigs: result.loggerConfigs,
             summary: describeUpload(configFiles.length, templateFiles.length),
         }, requestNumber);
-    }, [configFiles, templateFiles, showDiagram]);
+    }, [showDiagram]);
 
     const restoreSavedDiagram = useCallback(async () => {
         const savedDiagram = loadSavedDiagram();
