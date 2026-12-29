@@ -1,0 +1,41 @@
+# Logger templates shared by the sample cruise configs
+logger_templates:
+  serial_logger_template:
+    configs:
+      'off': {}
+      net:
+        readers:
+        - class: SerialReader
+          kwargs:
+            port: <<serial_port>>
+            baudrate: <<baud_rate>>
+        transforms:
+        - class: TimestampTransform
+        - class: PrefixTransform
+          kwargs:
+            prefix: <<logger>>
+        writers:
+        - class: UDPWriter
+          kwargs:
+            destination: <<udp_destination>>
+            port: <<raw_udp_port>>
+        - class: LogfileWriter
+          kwargs:
+            filebase: /var/data/openrvdas/raw/<<logger>>
+
+  udp_parse_logger_template:
+    configs:
+      'off': {}
+      net:
+        readers:
+        - class: UDPReader
+          kwargs:
+            port: <<udp_port>>
+        transforms:
+        - class: ParseTransform
+          kwargs:
+            definition_path: local/devices/devices.yaml
+        writers:
+        - class: CachedDataWriter
+          kwargs:
+            data_server: <<data_server>>

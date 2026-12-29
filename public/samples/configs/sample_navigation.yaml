@@ -1,0 +1,69 @@
+cruise:
+  id: SAMPLE2612
+  start: '2026-12-01'
+  end: '2026-12-31'
+
+includes:
+  - local/sample/logger_templates/sample_logger_templates.yaml
+
+loggers:
+  gyr1:
+    logger_template: serial_logger_template
+    variables:
+      logger: gyr1
+      serial_port: /dev/ttyr15
+      baud_rate: 4800
+      udp_destination: 192.168.1.255
+      raw_udp_port: 6224
+  gnss1:
+    logger_template: serial_logger_template
+    variables:
+      logger: gnss1
+      serial_port: /dev/ttyr16
+      baud_rate: 9600
+      udp_destination: 192.168.1.255
+      raw_udp_port: 6224
+  knud:
+    logger_template: serial_logger_template
+    variables:
+      logger: knud
+      serial_port: /dev/ttyr17
+      baud_rate: 9600
+      udp_destination: 10.0.0.20
+      raw_udp_port: 6225
+  nav_parse:
+    configs: [nav_parse-off, nav_parse-on]
+
+configs:
+  nav_parse-off: {}
+  nav_parse-on:
+    readers:
+    - class: UDPReader
+      kwargs:
+        port: 6224
+    transforms:
+    - class: ParseTransform
+      kwargs:
+        definition_path: local/devices/devices.yaml
+    writers:
+    - class: ComposedWriter
+      kwargs:
+        transforms:
+        - class: SelectFieldsTransform
+          kwargs:
+            keep: [Latitude, Longitude, Heading]
+        writers:
+        - class: CachedDataWriter
+          kwargs:
+            data_server: localhost:8766
+    - class: TCPWriter
+      kwargs:
+        destination: 10.0.0.50
+        port: 8001
+
+modes:
+  'off': [gyr1-off, gnss1-off, knud-off, nav_parse-off]
+  port: [gyr1-net, gnss1-net, knud-off, nav_parse-on]
+  underway: [gyr1-net, gnss1-net, knud-net, nav_parse-on]
+
+default_mode: 'off'

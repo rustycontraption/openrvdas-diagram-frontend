@@ -1,0 +1,55 @@
+cruise:
+  id: SAMPLE2612
+  start: '2026-12-01'
+  end: '2026-12-31'
+
+includes:
+  - local/sample/logger_templates/sample_logger_templates.yaml
+
+loggers:
+  mwx1:
+    logger_template: serial_logger_template
+    variables:
+      logger: mwx1
+      serial_port: /dev/ttyr20
+      baud_rate: 9600
+      udp_destination: 192.168.1.255
+      raw_udp_port: 6224
+  sst1:
+    logger_template: udp_parse_logger_template
+    variables:
+      udp_port: 6230
+      data_server: localhost:8766
+  true_winds:
+    configs: [true_winds-off, true_winds-on]
+
+configs:
+  true_winds-off: {}
+  true_winds-on:
+    readers:
+    - class: CachedDataReader
+      kwargs:
+        data_server: localhost:8766
+        subscription:
+          fields: [Heading, CourseTrue, SpeedKt, RelWindDir, RelWindSpeed]
+    transforms:
+    - class: ComputedFieldsTransform
+      kwargs:
+        fields:
+          TrueWindDir: true_wind_direction
+          TrueWindSpeed: true_wind_speed
+    writers:
+    - class: CachedDataWriter
+      kwargs:
+        data_server: localhost:8766
+    - class: UDPWriter
+      kwargs:
+        destination: 192.168.1.255
+        port: 6226
+
+modes:
+  'off': [mwx1-off, sst1-off, true_winds-off]
+  port: [mwx1-net, sst1-off, true_winds-off]
+  underway: [mwx1-net, sst1-net, true_winds-on]
+
+default_mode: 'off'
