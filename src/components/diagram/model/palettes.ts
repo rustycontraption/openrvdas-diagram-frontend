@@ -17,7 +17,7 @@ export interface DiagramPalette {
 const LIGHT_BACKGROUND_COLOR = "#FFFFFF";
 const DARK_BACKGROUND_COLOR = "#1E1E1E";
 
-// The values match openrvdas-diagram's color_schemes.py, so the site and the CLI draw the same colors. The tool calls
+// The light values match openrvdas-diagram's color_schemes.py; the dark values were retuned here for readability. The tool calls
 // them color schemes; here they are palettes, because Mantine already uses "color scheme" for light and dark
 export const PALETTES: Record<PaletteName, Record<LightOrDark, DiagramPalette>> = {
     classic: {
@@ -31,12 +31,13 @@ export const PALETTES: Record<PaletteName, Record<LightOrDark, DiagramPalette>> 
             backgroundColor: LIGHT_BACKGROUND_COLOR,
         },
         dark: {
-            // The same seven hues, light enough to show up on a dark background
-            nodeColors: ["#ED5E5E", "#EDD95E", "#87ED5E", "#5EEDB0", "#5EB0ED", "#875EED", "#ED5ED9"],
-            nodeFillColor: "#2B2B2B",
-            defaultNodeBorderColor: "#BBBBBB",
-            defaultEdgeColor: "#9A9A9A",
-            textColor: "#E6E6E6",
+            // The same seven hues desaturated to an even lightness, because saturated colors glare on a dark background
+            nodeColors: ["#F28B82", "#F2C46D", "#8CCF7E", "#5FC9B5", "#7AB4F5", "#B39DF0", "#EE8FC8"],
+            nodeFillColor: "#26282C",
+            // Dimmer than the colored nodes, so the neutral loggers don't compete with them
+            defaultNodeBorderColor: "#8A8F98",
+            defaultEdgeColor: "#7A7F87",
+            textColor: "#E3E5E8",
             backgroundColor: DARK_BACKGROUND_COLOR,
         },
     },
@@ -51,12 +52,13 @@ export const PALETTES: Record<PaletteName, Record<LightOrDark, DiagramPalette>> 
             backgroundColor: LIGHT_BACKGROUND_COLOR,
         },
         dark: {
-            // Samples of viridis, leaving out the near-black purple end that is hard to see on a dark background
-            nodeColors: ["#414487", "#306A8D", "#228F8C", "#2EB07D", "#70CE57", "#CEE126", "#FDE725"],
-            nodeFillColor: "#2B2B2B",
-            defaultNodeBorderColor: "#BBBBBB",
-            defaultEdgeColor: "#9A9A9A",
-            textColor: "#E6E6E6",
+            // Samples of viridis from blue-teal to lime, leaving out the purple end that has too little contrast on a
+            // dark background. Light blue and lavender replace the yellow end, which tints group boxes a murky olive
+            nodeColors: ["#2C728E", "#21908D", "#27AD81", "#5DC863", "#AADC32", "#8AB8E6", "#A99BE0"],
+            nodeFillColor: "#26282C",
+            defaultNodeBorderColor: "#8A8F98",
+            defaultEdgeColor: "#7A7F87",
+            textColor: "#E3E5E8",
             backgroundColor: DARK_BACKGROUND_COLOR,
         },
     },
