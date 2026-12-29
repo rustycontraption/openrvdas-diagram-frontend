@@ -56,7 +56,7 @@ function NodeInfoButton({ nodeShape, borderColor, onClick }: NodeInfoButtonProps
 
 /**
  * Shows the diagram with zoom and pan. It keeps which node was clicked, highlights the datapaths through that
- * node, and fades the nodes and edges the filter leaves out. Hovering a node shows a button that opens its details.
+ * node, and fades the nodes and edges the filter leaves out. Each logger has a button that opens its details.
  */
 export function DiagramCanvas({
     colors, palette, filterDatapathIds, zoomControlsRef, canvasElementRef,
@@ -68,13 +68,10 @@ export function DiagramCanvas({
         () => findDatapathIds(diagram.datapaths, clickedNodeId ? [clickedNodeId] : []),
         [diagram.datapaths, clickedNodeId],
     );
-    const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [infoNodeId, setInfoNodeId] = useState<string | null>(null);
     // Only loggers have a config to show, so only they get the details button
-    const isLoggerHovered = diagram.nodes.some((node) => node.id === hoveredNodeId && node.nodeType === "logger");
-    const hoveredNodeShape = isLoggerHovered
-        ? diagram.layout.nodes.find((nodeShape) => nodeShape.id === hoveredNodeId)
-        : undefined;
+    const loggerIds = new Set(diagram.nodes.filter((node) => node.nodeType === "logger").map((node) => node.id));
+    const loggerShapes = diagram.layout.nodes.filter((nodeShape) => loggerIds.has(nodeShape.id));
 
     function handleNodeClick(nodeId: string) {
         setClickedNodeId(nodeId);
@@ -82,17 +79,6 @@ export function DiagramCanvas({
 
     function handleBackgroundClick() {
         setClickedNodeId(null);
-    }
-
-    function trackHoveredNode(event: PointerEvent<HTMLDivElement>) {
-        if (!(event.target instanceof Element)) {
-            return;
-        }
-        // The button sits partly outside its node, so moving onto it keeps the node hovered
-        if (event.target.closest(`.${classes.nodeInfoButton}`)) {
-            return;
-        }
-        setHoveredNodeId(event.target.closest<SVGGElement>(NODE_SELECTOR)?.dataset.nodeId ?? null);
     }
 
     function openNodeInfo(event: MouseEvent<HTMLButtonElement>, nodeId: string) {
@@ -132,8 +118,6 @@ export function DiagramCanvas({
                 ref={canvasElementRef}
                 onPointerDown={rememberMouseDown}
                 onClick={handleCanvasClick}
-                onPointerOver={trackHoveredNode}
-                onPointerLeave={() => setHoveredNodeId(null)}
             >
                 <TransformWrapper
                     ref={zoomControlsRef}
@@ -159,13 +143,14 @@ export function DiagramCanvas({
                                     filterDatapathIds={filterDatapathIds}
                                 />
                             </div>
-                            {hoveredNodeShape && (
+                            {loggerShapes.map((loggerShape) => (
                                 <NodeInfoButton
-                                    nodeShape={hoveredNodeShape}
-                                    borderColor={colors.nodeBorderColors.get(hoveredNodeShape.id) ?? palette.defaultNodeBorderColor}
-                                    onClick={(event) => openNodeInfo(event, hoveredNodeShape.id)}
+                                    key={loggerShape.id}
+                                    nodeShape={loggerShape}
+                                    borderColor={colors.nodeBorderColors.get(loggerShape.id) ?? palette.defaultNodeBorderColor}
+                                    onClick={(event) => openNodeInfo(event, loggerShape.id)}
                                 />
-                            )}
+                            ))}
                         </div>
                     </TransformComponent>
                 </TransformWrapper>
